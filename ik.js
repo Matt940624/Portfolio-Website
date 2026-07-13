@@ -111,6 +111,8 @@ export function jacobianPosition(q, eps = 1e-6) {
 }
 
 // Solve the 3x3 system (J J^T + λ²I) x = e for x, then Δq = Jᵀ x.
+// NOTE: this hand-expanded form assumes A is SYMMETRIC (true here: A = JJᵀ+λ²I).
+// Do not reuse it for a general (non-symmetric) 3x3 matrix.
 function solve3x3(A, b) {
   // A is 3x3 (row-major arrays), b length 3. Cramer's rule (well-conditioned via λ).
   const [a, d, g] = A[0], [bb, e, h] = A[1], [c, f, i] = A[2];

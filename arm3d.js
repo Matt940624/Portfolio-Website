@@ -51,9 +51,8 @@ export function initArm3D(container) {
   scene.add(grid);
 
   let active = true;
-  let raf = 0;
   function loop() {
-    raf = requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
     if (!active) return;
     controls.update();
     if (state && state.onFrame) state.onFrame();
@@ -125,9 +124,15 @@ function buildRobot(st) {
     for (let i = 0; i < jointGroups.length; i++) jointGroups[i].rotation.z = q[i];
   };
 
-  // 2) Load each .dae and attach it to base (root) or its joint group.
+  // 2) Interaction depends only on the chain (built above), not the visual meshes,
+  //    so set the home pose and wire interaction synchronously. A mesh that fails
+  //    to load then only leaves a missing visual link, not a dead demo.
+  st.q = HOME.slice();
+  st.setJoints(st.q);
+  setupInteraction(st);
+
+  // 3) Load each .dae and attach it to base (root) or its joint group as it arrives.
   const loader = new ColladaLoader();
-  let loaded = 0;
   const onErr = (err) => {
     console.error('ur5e mesh load failed', err);
     const fb = document.getElementById('a3Fallback');
@@ -143,11 +148,6 @@ function buildRobot(st) {
       holder.add(scene);
       const dest = m.joint < 0 ? st.root : jointGroups[m.joint];
       dest.add(holder);
-      if (++loaded === LINK_MESHES.length) {
-        st.q = HOME.slice();
-        st.setJoints(st.q);
-        setupInteraction(st);                        // defined in Task 9
-      }
     }, undefined, onErr);
   }
 }
@@ -178,12 +178,14 @@ function setupInteraction(st) {
     ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
     ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
   }
+  const endDrag = () => { dragging = false; st.controls.enabled = true; };
   dom.addEventListener('pointerdown', (e) => {
     setNdc(e);
     ray.setFromCamera(ndc, st.camera);
     if (ray.intersectObject(target).length) {
       dragging = true;
       st.controls.enabled = false;
+      if (dom.setPointerCapture) dom.setPointerCapture(e.pointerId);
       const n = st.camera.getWorldDirection(new T.Vector3());
       dragPlane.setFromNormalAndCoplanarPoint(n, target.getWorldPosition(new T.Vector3()));
     }
@@ -197,7 +199,8 @@ function setupInteraction(st) {
       target.position.copy(st.root.worldToLocal(hit.clone()));
     }
   });
-  window.addEventListener('pointerup', () => { dragging = false; st.controls.enabled = true; });
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
 
   // EE trail — fixed-capacity, updated in place (no per-frame buffer reallocation)
   let showTrail = true;
@@ -225,7 +228,6 @@ function setupInteraction(st) {
     if (!showTrail) { trailCount = 0; trailGeom.setDrawRange(0, 0); }
   });
 
-  const reach = 0.855; // ~ UR5e max reach (m)
   st.onFrame = () => {
     const tp = [target.position.x, target.position.y, target.position.z];
     const res = solveDLS(st.q, tp, opts);
@@ -235,8 +237,8 @@ function setupInteraction(st) {
     const ee = forwardKinematics(st.q).position;
     el('a3Err').textContent = res.error.toFixed(4);
     el('a3IterCount').textContent = res.iterations;
-    const dist = Math.hypot(tp[0], tp[1], tp[2] - 0); // from base origin
-    el('a3Reach').textContent = dist <= reach ? 'yes' : 'out of reach';
+    // "reachable" = solver actually drove the EE to the target (honest workspace test).
+    el('a3Reach').textContent = res.error < 5e-3 ? 'yes' : 'out of reach';
 
     if (showTrail) {
       if (trailCount < TRAIL_MAX) {
