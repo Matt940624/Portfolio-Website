@@ -109,3 +109,57 @@ export function jacobianPosition(q, eps = 1e-6) {
   }
   return J;
 }
+
+// Solve the 3x3 system (J J^T + λ²I) x = e for x, then Δq = Jᵀ x.
+function solve3x3(A, b) {
+  // A is 3x3 (row-major arrays), b length 3. Cramer's rule (well-conditioned via λ).
+  const [a, d, g] = A[0], [bb, e, h] = A[1], [c, f, i] = A[2];
+  const det = a * (e * i - f * h) - d * (bb * i - f * g) + g * (bb * h - e * g);
+  // guard (λ² keeps det > 0 in practice)
+  const inv = Math.abs(det) < 1e-12 ? 0 : 1 / det;
+  const x0 = inv * ((e * i - f * h) * b[0] + (g * f - d * i) * b[1] + (d * h - g * e) * b[2]);
+  const x1 = inv * ((h * c - bb * i) * b[0] + (a * i - g * c) * b[1] + (g * bb - a * h) * b[2]);
+  const x2 = inv * ((bb * f - e * c) * b[0] + (d * c - a * f) * b[1] + (a * e - d * bb) * b[2]);
+  return [x0, x1, x2];
+}
+
+/**
+ * Damped-least-squares IK step(s) toward a 3D position target.
+ * @param {number[]} q length-6 joint angles
+ * @param {number[]} targetPos [x,y,z]
+ * @param {object} [opts]
+ * @returns {{q:number[], error:number, iterations:number}}
+ */
+export function solveDLS(q, targetPos, opts = {}) {
+  const {
+    lambda = 0.08, iters = 6, tol = 1e-4,
+    fk = forwardKinematics, limits = JOINT_LIMITS,
+  } = opts;
+  let cur = q.slice();
+  let error = Infinity;
+  let step = 0;
+  for (; step < iters; step++) {
+    const p = fk(cur).position;
+    const e = [targetPos[0] - p[0], targetPos[1] - p[1], targetPos[2] - p[2]];
+    error = Math.hypot(e[0], e[1], e[2]);
+    if (error < tol) break;
+    const J = jacobianPosition(cur);
+    // A = J J^T + λ²I  (3x3)
+    const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 3; c++) {
+        let s = 0;
+        for (let k = 0; k < 6; k++) s += J[r][k] * J[c][k];
+        A[r][c] = s + (r === c ? lambda * lambda : 0);
+      }
+    const x = solve3x3(A, e);               // (J J^T + λ²I)^{-1} e
+    for (let c = 0; c < 6; c++) {           // Δq = J^T x
+      let dq = 0;
+      for (let r = 0; r < 3; r++) dq += J[r][c] * x[r];
+      let v = cur[c] + dq;
+      const [lo, hi] = limits[c];
+      cur[c] = v < lo ? lo : v > hi ? hi : v;
+    }
+  }
+  return { q: cur, error, iterations: step };
+}
