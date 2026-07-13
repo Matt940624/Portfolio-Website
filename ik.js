@@ -91,3 +91,21 @@ export function forwardKinematics(q) {
   const last = frames[frames.length - 1];
   return { position: [last[12], last[13], last[14]], frames };
 }
+
+/**
+ * 3x6 positional Jacobian by central finite differences of FK.
+ * @param {number[]} q length-6 joint angles
+ * @param {number} eps perturbation
+ * @returns {number[][]} J[3][6], J[r][c] = d(EE_r)/d(q_c)
+ */
+export function jacobianPosition(q, eps = 1e-6) {
+  const J = [new Array(6), new Array(6), new Array(6)];
+  for (let c = 0; c < 6; c++) {
+    const qp = q.slice(), qm = q.slice();
+    qp[c] += eps; qm[c] -= eps;
+    const pp = forwardKinematics(qp).position;
+    const pm = forwardKinematics(qm).position;
+    for (let r = 0; r < 3; r++) J[r][c] = (pp[r] - pm[r]) / (2 * eps);
+  }
+  return J;
+}

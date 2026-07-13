@@ -26,3 +26,20 @@ test('shoulder frame sits at z=0.1625 and elbow frame at (-0.425,0,0.1625) for q
   assert.ok(near(shoulderZ, 0.1625), `shoulderZ=${shoulderZ}`);
   assert.ok(vecNear(elbow, [-0.425, 0.0, 0.1625]), `elbow=${elbow}`);
 });
+
+import { jacobianPosition, forwardKinematics as fk2 } from '../ik.js';
+
+test('Jacobian column matches a finite-difference EE displacement', () => {
+  const q = [0.2, -0.5, 0.7, 0.1, -0.3, 0.4];
+  const J = jacobianPosition(q);
+  assert.equal(J.length, 3);
+  assert.equal(J[0].length, 6);
+  // Perturb joint 2 by h; the EE delta/h should match column 2 of J.
+  const h = 1e-4;
+  const qp = q.slice(); qp[2] += h;
+  const p0 = fk2(q).position, p1 = fk2(qp).position;
+  for (let r = 0; r < 3; r++) {
+    const fd = (p1[r] - p0[r]) / h;
+    assert.ok(Math.abs(fd - J[r][2]) < 1e-3, `row ${r}: fd=${fd} J=${J[r][2]}`);
+  }
+});
