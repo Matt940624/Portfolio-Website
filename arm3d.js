@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
+import { UR5E_JOINTS } from './ik.js';
 
 let state = null; // singleton
 
@@ -61,5 +63,69 @@ export function initArm3D(container) {
     setActive(v) { active = v; },
   };
   window.__arm3d = state;
+  buildRobot(state);
   return state;
+}
+
+const HOME = [0, -Math.PI / 2, 0, -Math.PI / 2, 0, 0];
+const HALF_PI = Math.PI / 2;
+
+// [dae file, xyz offset (m), rpy offset (radians) in ZYX], index -1 = base (at root),
+// indices 0..5 = the joint that carries this link's mesh.
+const LINK_MESHES = [
+  { file: 'base.dae',     xyz: [0, 0, 0],            rpy: [0, 0, Math.PI],       joint: -1 },
+  { file: 'shoulder.dae', xyz: [0, 0, 0],            rpy: [0, 0, Math.PI],       joint: 0 },
+  { file: 'upperarm.dae', xyz: [0, 0, 0.138],        rpy: [HALF_PI, 0, -HALF_PI],joint: 1 },
+  { file: 'forearm.dae',  xyz: [0, 0, 0.007],        rpy: [HALF_PI, 0, -HALF_PI],joint: 2 },
+  { file: 'wrist1.dae',   xyz: [0, 0, -0.127],       rpy: [HALF_PI, 0, 0],       joint: 3 },
+  { file: 'wrist2.dae',   xyz: [0, 0, -0.0997],      rpy: [0, 0, 0],             joint: 4 },
+  { file: 'wrist3.dae',   xyz: [0, -0.0005, -0.0989],rpy: [HALF_PI, 0, 0],       joint: 5 },
+];
+
+function buildRobot(st) {
+  // 1) Build the kinematic chain of Groups from the URDF joint origins.
+  const jointGroups = [];
+  let parent = st.root;
+  for (let i = 0; i < UR5E_JOINTS.length; i++) {
+    const [, xyz, rpy] = UR5E_JOINTS[i];
+    const origin = new st.THREE.Group();          // fixed joint-origin transform
+    origin.position.set(xyz[0], xyz[1], xyz[2]);
+    origin.rotation.set(rpy[0], rpy[1], rpy[2], 'ZYX');  // URDF rpy == Euler 'ZYX'
+    const joint = new st.THREE.Group();           // rotates about local Z by q_i
+    origin.add(joint);
+    parent.add(origin);
+    jointGroups.push(joint);
+    parent = joint;
+  }
+
+  st.jointGroups = jointGroups;
+  st.setJoints = (q) => {
+    for (let i = 0; i < jointGroups.length; i++) jointGroups[i].rotation.z = q[i];
+  };
+
+  // 2) Load each .dae and attach it to base (root) or its joint group.
+  const loader = new ColladaLoader();
+  let loaded = 0;
+  const onErr = (err) => {
+    console.error('ur5e mesh load failed', err);
+    const fb = document.getElementById('a3Fallback');
+    if (fb) fb.classList.remove('hidden');
+  };
+  for (const m of LINK_MESHES) {
+    loader.load('assets/ur5e/visual/' + m.file, ({ scene }) => {
+      // ColladaLoader auto-applies a -90° X rotation to Z-up assets — cancel it.
+      scene.rotation.set(0, 0, 0);
+      const holder = new st.THREE.Group();          // carries the URDF visual offset
+      holder.position.set(m.xyz[0], m.xyz[1], m.xyz[2]);
+      holder.rotation.set(m.rpy[0], m.rpy[1], m.rpy[2], 'ZYX');
+      holder.add(scene);
+      const dest = m.joint < 0 ? st.root : jointGroups[m.joint];
+      dest.add(holder);
+      if (++loaded === LINK_MESHES.length) {
+        st.q = HOME.slice();
+        st.setJoints(st.q);
+        setupInteraction(st);                        // defined in Task 9
+      }
+    }, undefined, onErr);
+  }
 }
