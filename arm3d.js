@@ -8,6 +8,18 @@ let state = null; // singleton
 export function initArm3D(container) {
   if (state) return state; // idempotent
 
+  // WebGL capability check
+  try {
+    const test = document.createElement('canvas');
+    const ok = !!(window.WebGLRenderingContext &&
+      (test.getContext('webgl2') || test.getContext('webgl')));
+    if (!ok) throw new Error('no webgl');
+  } catch (e) {
+    const fb = document.getElementById('a3Fallback');
+    if (fb) fb.classList.remove('hidden');
+    return null;
+  }
+
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const width = container.clientWidth || 720;
@@ -57,12 +69,22 @@ export function initArm3D(container) {
   }
   window.addEventListener('resize', onResize);
 
+  let tabActive = true, onScreen = true;
+  const applyActive = () => { active = tabActive && onScreen; };
+
   state = {
     THREE, renderer, scene, root, camera, controls,
     onFrame: null,
-    setActive(v) { active = v; },
+    setActive(v) { tabActive = v; applyActive(); },
   };
   window.__arm3d = state;
+
+  const io = new IntersectionObserver((entries) => {
+    onScreen = entries[0].isIntersecting;
+    applyActive();
+  }, { threshold: 0.05 });
+  io.observe(container);
+
   buildRobot(state);
   return state;
 }
