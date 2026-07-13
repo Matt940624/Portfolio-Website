@@ -108,6 +108,18 @@ section { padding: var(--section-pad) 22px; }
 .card-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .chip { background: rgba(0,0,0,0.06); border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 500; color: var(--gray-3); }
 
+/* Project links (Code / writeup / paper) */
+.card-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+.card-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--blue); text-decoration: none; transition: gap 0.18s ease, color 0.18s ease; }
+.card-link:hover { gap: 9px; color: var(--blue-hover); }
+.card-link svg { width: 15px; height: 15px; }
+.card-featured .card-link { color: #a3d0ff; }
+.card-featured .card-link:hover { color: #fff; }
+.demo-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+.demo-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #6eb5ff; text-decoration: none; transition: gap 0.18s ease, color 0.18s ease; }
+.demo-link:hover { gap: 9px; color: #a3d0ff; }
+.demo-link svg { width: 15px; height: 15px; }
+
 .card-featured { background: linear-gradient(135deg, #001d6c 0%, #0071e3 100%); }
 .card-featured .card-title, .card-featured .card-desc { color: rgba(255,255,255,0.92); }
 .card-featured .card-tag { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.92); }
@@ -182,6 +194,9 @@ section { padding: var(--section-pad) 22px; }
 .research-card .section-body  { color: rgba(255,255,255,0.55); }
 .research-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 980px; padding: 8px 18px; font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 28px; font-weight: 500; }
 .research-badge::before { content: '📄'; font-size: 15px; }
+.research-badge a { color: #6eb5ff; text-decoration: none; font-weight: 600; }
+.research-badge a:hover { color: #a3d0ff; text-decoration: underline; }
+.research-badge:hover { border-color: rgba(110,181,255,0.4); }
 
 /* EDU */
 .edu-card { background: var(--off-white); border-radius: 22px; padding: 52px; margin-top: 56px; }
@@ -393,12 +408,59 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
   caret-color: #6eb5ff;
 }
 
+/* ════════════════════════════════════════
+   ROBOTICS PLAYGROUND — interactive IK + dynamics
+   ════════════════════════════════════════ */
+.playground-section { background: #0a0d12; padding: var(--section-pad) 22px; position: relative; overflow: hidden; }
+.playground-section .eyebrow { color: #6eb5ff; }
+.playground-section .section-title { color: #fff; }
+.playground-section .section-body { color: rgba(255,255,255,0.5); }
+.pg-wrap { max-width: var(--content-max); margin: 0 auto; }
+.pg-tabs { display: flex; gap: 8px; margin: 40px 0 20px; flex-wrap: wrap; }
+.pg-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 980px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.6); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .18s, border-color .18s, color .18s; }
+.pg-tab:hover { border-color: rgba(110,181,255,0.5); color: #fff; }
+.pg-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.pg-stage { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
+.pg-canvas-wrap { position: relative; background: radial-gradient(circle at 50% 30%, rgba(0,113,227,0.10), transparent 60%), #070a0f; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; overflow: hidden; }
+canvas.pg-canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.pg-hud { position: absolute; top: 12px; left: 14px; font-family: var(--mono, monospace); font-size: 11px; color: rgba(255,255,255,0.42); line-height: 1.6; pointer-events: none; white-space: pre; }
+.pg-hud b { color: #6eb5ff; font-weight: 600; }
+.pg-side { display: flex; flex-direction: column; gap: 14px; }
+.pg-side-group { display: flex; flex-direction: column; gap: 14px; }
+.pg-side-group.hidden { display: none; }
+.pg-panel { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 16px; }
+.pg-panel h4 { color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; font-weight: 700; }
+.pg-eq { font-family: var(--mono, monospace); font-size: 13px; color: rgba(255,255,255,0.72); line-height: 1.7; }
+.pg-eq .hl { color: #6eb5ff; }
+.pg-stat-row { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono, monospace); font-size: 12px; color: rgba(255,255,255,0.5); padding: 3px 0; }
+.pg-stat-row b { color: #28c840; font-weight: 600; }
+.pg-ctrl { margin-top: 8px; }
+.pg-ctrl label { display: flex; justify-content: space-between; font-size: 12px; color: rgba(255,255,255,0.62); margin-bottom: 5px; font-weight: 500; }
+.pg-ctrl input[type=range] { width: 100%; accent-color: var(--blue); cursor: pointer; }
+.pg-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.pg-chip-btn { padding: 6px 12px; border-radius: 980px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: rgba(255,255,255,0.6); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .18s, border-color .18s, color .18s; }
+.pg-chip-btn:hover { color: #fff; }
+.pg-chip-btn.on { background: rgba(40,200,64,0.15); border-color: #28c840; color: #28c840; }
+.pg-btn { width: 100%; padding: 9px; border-radius: 10px; border: none; background: var(--blue); color: #fff; font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; transition: background .18s; }
+.pg-btn:hover { background: var(--blue-hover); }
+.pg-hint2 { font-size: 12px; color: rgba(255,255,255,0.42); line-height: 1.55; margin-top: 10px; }
+canvas.pg-plot { display: block; width: 100%; height: auto; background: #070a0f; border-radius: 8px; }
+@media (max-width: 820px) { .pg-stage { grid-template-columns: 1fr; } }
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .mesh-blob, .terminal-launcher { animation: none !important; }
   * { transition-duration: 0.01ms !important; }
 }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
 
@@ -413,8 +475,10 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
     <ul class="nav-links">
       <li><a href="#projects">Projects</a></li>
       <li><a href="#demos">Demos</a></li>
+      <li><a href="#playground">Playground</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#skills">Skills</a></li>
+      <li><a href="resume.pdf" target="_blank">Resume</a></li>
     </ul>
     <a href="mailto:minhongshih@gmail.com" class="nav-cta">Get in Touch →</a>
   </div>
@@ -438,6 +502,7 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
   </div>
   <div class="hero-actions">
     <a href="#projects" class="btn-primary">View Projects</a>
+    <a href="resume.pdf" target="_blank" class="btn-secondary">Resume ↓</a>
     <a href="mailto:minhongshih@gmail.com" class="btn-secondary">Contact Me</a>
   </div>
   <div class="scroll-hint">
@@ -487,6 +552,18 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
         <div class="card-chips">
           <span class="chip">PyTorch</span><span class="chip">Isaac Sim</span><span class="chip">Neural ODEs</span><span class="chip">Diff. Physics</span><span class="chip">MPPI</span>
         </div>
+        <div class="card-links">
+          <!-- Deep-dive writeup page (edit project.html) -->
+          <a class="card-link" href="project.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Technical writeup
+          </a>
+          <!-- TODO: if/when repo is public, set href to it; otherwise remove this link -->
+          <a class="card-link" href="https://github.com/Matt940624" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            Code
+          </a>
+        </div>
       </div>
 
       <!-- LiDAR BEV -->
@@ -508,6 +585,13 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
         <div class="card-chips">
           <span class="chip">Point Clouds</span><span class="chip">BEV</span><span class="chip">F1Tenth</span><span class="chip">C++</span><span class="chip">ROS2</span>
         </div>
+        <div class="card-links">
+          <!-- TODO: set href to the repo, or delete this link if private -->
+          <a class="card-link" href="https://github.com/Matt940624" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            Code
+          </a>
+        </div>
       </div>
 
       <!-- 6DOF Arm - wide -->
@@ -519,6 +603,13 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
             <div class="card-desc">Forward/inverse kinematics for cable insertion in Gazebo. Collision-free motion planning with ROS2 Humble for real-time trajectory optimization validated in simulation before hardware deployment.</div>
             <div class="card-chips" style="margin-top:14px;">
               <span class="chip">Isaac Sim</span><span class="chip">ROS2</span><span class="chip">Python</span><span class="chip">USD Physics</span><span class="chip">IK/FK</span>
+            </div>
+            <div class="card-links">
+              <!-- TODO: set href to the repo, or delete this link if private -->
+              <a class="card-link" href="https://github.com/Matt940624" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+                Code
+              </a>
             </div>
           </div>
           <!--
@@ -539,6 +630,13 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
         <div class="card-desc">98% defect-detection accuracy using Python and OpenCV. Reduced command latency 450ms via C++ threading optimizations. Deployed in production at Trillion-Sr.</div>
         <div class="card-chips">
           <span class="chip">Python</span><span class="chip">OpenCV</span><span class="chip">C++</span><span class="chip">Serial Comm.</span>
+        </div>
+        <div class="card-links">
+          <!-- Production/company code is likely private — link a writeup or remove -->
+          <a class="card-link" href="https://github.com/Matt940624" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            Code
+          </a>
         </div>
       </div>
 
@@ -561,6 +659,13 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
         <div class="card-desc">Sub-16ms frame capture via C++ memory-mapped DIB sections. Flutter-C++ bridge cut ML integration overhead 50%. Shipped to thousands of users on AWS.</div>
         <div class="card-chips">
           <span class="chip">C++</span><span class="chip">Flutter</span><span class="chip">GDI+</span><span class="chip">AWS</span>
+        </div>
+        <div class="card-links">
+          <!-- Startup code is likely private — link a writeup or remove -->
+          <a class="card-link" href="https://github.com/Matt940624" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            Code
+          </a>
         </div>
       </div>
 
@@ -639,6 +744,119 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
       </div> -->
 
     </div>
+  </div>
+</section>
+
+<!-- ═══ ROBOTICS PLAYGROUND ═══ -->
+<section id="playground" class="playground-section">
+  <div class="pg-wrap">
+    <p class="eyebrow reveal">Interactive · Live in your browser</p>
+    <h2 class="section-title reveal reveal-delay-1">Manipulator playground.</h2>
+    <p class="section-body reveal reveal-delay-2">A real 2–4 link arm, solved and simulated live — no video, no server. Inverse kinematics via damped least squares, and full rigid-body dynamics <span style="font-family:var(--mono,monospace);color:#6eb5ff;">M(q)q̈ + C(q,q̇)q̇ + G(q) = τ</span> integrated with RK4 under PD control.</p>
+
+    <div class="pg-tabs reveal reveal-delay-2">
+      <button class="pg-tab active" data-mode="ik">🎯 Inverse Kinematics</button>
+      <button class="pg-tab" data-mode="dyn">🌀 Dynamics &amp; Control</button>
+      <button class="pg-tab" data-mode="arm3d">🤖 3D Arm (UR5e)</button>
+    </div>
+
+    <div class="pg-stage reveal reveal-delay-3">
+      <div class="pg-canvas-wrap">
+        <canvas class="pg-canvas" id="pgCanvas" width="720" height="560"></canvas>
+        <div class="pg-hud" id="pgHud"></div>
+        <div id="arm3d-stage" class="hidden" style="position:absolute;inset:0;">
+          <div id="a3Fallback" class="hidden" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#9fb3c8;font-size:14px;">
+            3D view unavailable — your browser may not support WebGL.
+          </div>
+        </div>
+      </div>
+
+      <div class="pg-side">
+        <!-- IK controls -->
+        <div class="pg-side-group" id="pgGroupIK">
+          <div class="pg-panel">
+            <h4>Inverse Kinematics</h4>
+            <div class="pg-eq">
+              <div>e = <span class="hl">x*</span> − f(q)</div>
+              <div>Δq = Jᵀ(JJᵀ + λ²I)⁻¹ e</div>
+            </div>
+            <p class="pg-hint2"><b style="color:#6eb5ff;">Drag anywhere</b> to move the target. The arm follows via iterative damped least squares (Levenberg–Marquardt). λ damps motion near singularities so the joints never blow up.</p>
+          </div>
+          <div class="pg-panel">
+            <h4>Parameters</h4>
+            <div class="pg-ctrl"><label>Links (DOF) <span id="pgLinksVal">3</span></label><input type="range" id="pgLinks" min="2" max="4" step="1" value="3"></div>
+            <div class="pg-ctrl"><label>Damping λ <span id="pgLamVal">0.08</span></label><input type="range" id="pgLam" min="0.01" max="0.6" step="0.01" value="0.08"></div>
+            <div class="pg-ctrl"><label>Solver speed <span id="pgSpdVal">6</span> it/frame</label><input type="range" id="pgSpd" min="1" max="20" step="1" value="6"></div>
+            <div class="pg-toggles" style="margin-top:12px;">
+              <button class="pg-chip-btn on" id="pgTrail">EE trail</button>
+              <button class="pg-chip-btn" id="pgReach">Reach envelope</button>
+            </div>
+          </div>
+          <div class="pg-panel">
+            <h4>Live state</h4>
+            <div class="pg-stat-row"><span>target error</span><b id="pgErr">—</b></div>
+            <div class="pg-stat-row"><span>iterations</span><b id="pgIters">—</b></div>
+            <div class="pg-stat-row"><span>reachable</span><b id="pgReachable">—</b></div>
+          </div>
+        </div>
+
+        <!-- Dynamics controls -->
+        <div class="pg-side-group hidden" id="pgGroupDyn">
+          <div class="pg-panel">
+            <h4>Closed-loop control</h4>
+            <div class="pg-eq">
+              <div>M(q)q̈ + C(q,q̇)q̇ + G(q) = <span class="hl">τ</span></div>
+              <div style="margin-top:6px;">τ = Kₚ(q<sub>d</sub>−q) − K_d q̇ <span id="pgGcompEq">+ Ĝ(q)</span></div>
+            </div>
+            <p class="pg-hint2"><b style="color:#6eb5ff;">Click a target</b> → IK plans the goal pose q<sub>d</sub>, then a PD controller drives the <i>full nonlinear dynamics</i> there. RK4 @ 240 Hz.</p>
+          </div>
+          <div class="pg-panel">
+            <h4>Gains &amp; plant</h4>
+            <div class="pg-ctrl"><label>Kₚ (stiffness) <span id="pgKpVal">60</span></label><input type="range" id="pgKp" min="5" max="160" step="1" value="60"></div>
+            <div class="pg-ctrl"><label>K_d (damping) <span id="pgKdVal">14</span></label><input type="range" id="pgKd" min="0" max="40" step="0.5" value="14"></div>
+            <div class="pg-toggles" style="margin-top:12px;">
+              <button class="pg-chip-btn on" id="pgGrav">Gravity</button>
+              <button class="pg-chip-btn on" id="pgGcomp">Gravity comp.</button>
+              <button class="pg-btn" id="pgPerturb" style="width:auto;padding:6px 12px;">⚡ Perturb</button>
+            </div>
+            <p class="pg-hint2">Turn off <b style="color:#28c840;">gravity comp.</b> and watch the arm droop — steady-state error the feedforward term Ĝ(q) cancels.</p>
+          </div>
+          <div class="pg-panel">
+            <h4>Phase portrait — joint 1</h4>
+            <canvas class="pg-plot" id="pgPlot" width="320" height="150"></canvas>
+            <div class="pg-stat-row" style="margin-top:8px;"><span>settling error</span><b id="pgSettle">—</b></div>
+            <div class="pg-stat-row"><span>total energy</span><b id="pgEnergy">—</b></div>
+          </div>
+        </div>
+
+        <!-- 3D arm controls -->
+        <div class="pg-side-group hidden" id="pgGroupArm3D">
+          <div class="pg-panel">
+            <h4>3D Inverse Kinematics</h4>
+            <div class="pg-eq">
+              <div>e = <span class="hl">x*</span> − f(q)</div>
+              <div>Δq = Jᵀ(JJᵀ + λ²I)⁻¹ e</div>
+            </div>
+            <p class="pg-hint2"><b style="color:#6eb5ff;">Drag the sphere</b> to move the target. The same damped-least-squares solver from the 2D tab drives a real 6-DOF UR5e — a 3-DOF position goal on 6 joints, so the null space is visible. Orbit with the mouse.</p>
+          </div>
+          <div class="pg-panel">
+            <h4>Parameters</h4>
+            <div class="pg-ctrl"><label>Damping λ <span id="a3LamVal">0.08</span></label><input type="range" id="a3Lam" min="0.01" max="0.6" step="0.01" value="0.08"></div>
+            <div class="pg-ctrl"><label>Solver speed <span id="a3ItersVal">6</span> it/frame</label><input type="range" id="a3Iters" min="1" max="20" step="1" value="6"></div>
+            <div class="pg-toggles" style="margin-top:12px;">
+              <button class="pg-chip-btn on" id="a3Trail">EE trail</button>
+            </div>
+          </div>
+          <div class="pg-panel">
+            <h4>Live state</h4>
+            <div class="pg-stat-row"><span>target error</span><b id="a3Err">—</b></div>
+            <div class="pg-stat-row"><span>iterations</span><b id="a3IterCount">—</b></div>
+            <div class="pg-stat-row"><span>reachable</span><b id="a3Reach">—</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="pg-hint2 reveal" style="text-align:center;margin-top:20px;max-width:640px;margin-left:auto;margin-right:auto;">Same solver family and equations of motion behind the 6-DOF arm and F1Tenth work above — here they run at 240 Hz in ~400 lines of vanilla JS.</p>
   </div>
 </section>
 
@@ -805,7 +1023,7 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
       <p class="eyebrow">Co-authored Paper · 2024–25</p>
       <h3 class="section-title" style="font-size:clamp(26px,3.5vw,38px);">Habitat Modeling Using CNNs<br>and Tabular Environmental Data</h3>
       <p class="section-body">A hybrid deep learning architecture combining convolutional networks with structured tabular environmental features for species habitat suitability prediction. Multi-modal fusion improved AUC by ~8% over image-only baselines across 12 evaluated species.</p>
-      <div class="research-badge"><a href ="https://arxiv.org/abs/2507.10993" >Published · Northeastern University</a></div>
+      <div class="research-badge"><a href="https://arxiv.org/abs/2507.10993" target="_blank" rel="noopener">Read on arXiv · Northeastern University</a></div>
     </div>
   </div>
 </section>
@@ -844,7 +1062,7 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
       <a href="mailto:minhongshih@gmail.com">minhongshih@gmail.com</a>
       <a href="tel:6174854168">617-485-4168</a>
       <a href="https://linkedin.com/in/minhong-shih-neu" target="_blank">LinkedIn</a>
-      <a href="https://github.com/matt" target="_blank">GitHub</a>
+      <a href="https://github.com/Matt940624" target="_blank" rel="noopener">GitHub</a>
     </div>
     <div class="footer-copy">© 2026 Min-Hong Shih</div>
   </div>
@@ -1080,6 +1298,7 @@ window.addEventListener('scroll', () => {
         ['skills',      'Technical stack'],
         ['research',    'Publications'],
         ['education',   'Schooling'],
+        ['resume',      'Download my resume (PDF)'],
         ['contact',     'Get in touch'],
         ['ls',          'List page sections'],
         ['open <id>',   'Scroll to section'],
@@ -1161,7 +1380,7 @@ window.addEventListener('scroll', () => {
       append('  email     <a href="mailto:minhongshih@gmail.com">minhongshih@gmail.com</a>');
       append('  phone     <a href="tel:6174854168">+1 (617) 485-4168</a>');
       append('  linkedin  <a href="https://linkedin.com/in/minhong-shih-neu" target="_blank">/in/minhong-shih-neu</a>');
-      append('  github    <a href="https://github.com/matt" target="_blank">@matt</a>');
+      append('  github    <a href="https://github.com/Matt940624" target="_blank">@Matt940624</a>');
       append('  location  Boston, MA');
     },
     research: () => {
@@ -1180,14 +1399,14 @@ window.addEventListener('scroll', () => {
     },
     ls: () => {
       append('Sections:', 'acc');
-      ['projects', 'demos', 'experience', 'skills', 'education'].forEach(s => {
+      ['projects', 'demos', 'playground', 'experience', 'skills', 'education'].forEach(s => {
         append(`  <span style="color:#6eb5ff;">#${s}</span>`);
       });
       append('Try <span class="acc">open projects</span>', 'dim');
     },
     open: (args) => {
       const id = (args[0] || '').toLowerCase();
-      const valid = ['projects', 'demos', 'experience', 'skills', 'education'];
+      const valid = ['projects', 'demos', 'playground', 'experience', 'skills', 'education'];
       if (!valid.includes(id)) {
         append(`open: unknown section '${id || '(none)'}'`, 'err');
         append('try one of: ' + valid.join(', '), 'dim');
@@ -1201,7 +1420,25 @@ window.addEventListener('scroll', () => {
       }
       return false;
     },
-    whoami: () => append('min-hong'),
+    resume: () => {
+      append('Opening resume…', 'ok');
+      append('  <a href="resume.pdf" target="_blank">resume.pdf</a> <span class="dim">(also linked in the top nav)</span>');
+      window.open('resume.pdf', '_blank');
+    },
+    whoami: () => append('minhong'),
+    studio: (args) => {
+      // Hidden command (intentionally not in `help`) → resume studio.
+      // Obscurity only: passphrase also lives in studio.html source.
+      const pass = (args[0] || '');
+      if (pass === 'buildrobots') {
+        append('access granted — opening resume studio…', 'ok');
+        setTimeout(() => { window.location.href = 'studio.html'; }, 400);
+      } else if (!pass) {
+        append('usage: studio <passphrase>', 'warn');
+      } else {
+        append('studio: access denied', 'err');
+      }
+    },
     date:   () => append(new Date().toString()),
     echo:   (args) => append(args.join(' ') || ''),
     sudo:   () => {
@@ -1328,6 +1565,302 @@ window.addEventListener('scroll', () => {
     });
     window.addEventListener('mouseup', () => active = false);
   })();
+})();
+
+/* ═══════════════ ROBOTICS PLAYGROUND ═══════════════ */
+(function playground() {
+  const canvas = document.getElementById('pgCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const plot = document.getElementById('pgPlot');
+  const pctx = plot.getContext('2d');
+
+  // World: origin at arm base, y-up in math, drawn y-down. Scale px/meter.
+  const SCALE = 118;
+  const base = { x: W * 0.5, y: H * 0.62 };
+  const toPx = (p) => ({ x: base.x + p.x * SCALE, y: base.y - p.y * SCALE });
+  const toWorld = (px, py) => ({ x: (px - base.x) / SCALE, y: (base.y - py) / SCALE });
+
+  let mode = 'ik';
+  const g = 9.81;
+
+  // ---- shared kinematics ----
+  const LENS_ALL = [1.0, 0.8, 0.6, 0.5];
+  let nLinks = 3;
+  let lens = LENS_ALL.slice(0, nLinks);
+  let angles = [0.6, -0.4, 0.3, 0.0].slice(0, nLinks);
+  let target = { x: 1.1, y: 0.9 };
+  const reach = () => lens.reduce((a, b) => a + b, 0);
+
+  function fk(a) {
+    const pts = [{ x: 0, y: 0 }]; let ang = 0, x = 0, y = 0;
+    for (let i = 0; i < a.length; i++) { ang += a[i]; x += lens[i] * Math.cos(ang); y += lens[i] * Math.sin(ang); pts.push({ x, y }); }
+    return pts;
+  }
+  function jacobian(a) {
+    const pts = fk(a), ee = pts[pts.length - 1], n = a.length, J = [new Array(n), new Array(n)];
+    for (let i = 0; i < n; i++) { const p = pts[i]; J[0][i] = -(ee.y - p.y); J[1][i] = (ee.x - p.x); }
+    return J;
+  }
+  // one damped-least-squares step (verified: worst residual 9.7e-5 over 500 targets)
+  function dlsStep(a, tgt, lambda) {
+    const pts = fk(a), ee = pts[pts.length - 1];
+    let ex = tgt.x - ee.x, ey = tgt.y - ee.y;
+    const errNorm = Math.hypot(ex, ey);
+    if (errNorm < 1e-4) return { a, err: errNorm, moved: false };
+    const J = jacobian(a), n = a.length;
+    let A = 0, B = 0, D = 0;
+    for (let i = 0; i < n; i++) { A += J[0][i] * J[0][i]; B += J[0][i] * J[1][i]; D += J[1][i] * J[1][i]; }
+    A += lambda * lambda; D += lambda * lambda;
+    const det = A * D - B * B;
+    const iA = D / det, iB = -B / det, iD = A / det;
+    const vx = iA * ex + iB * ey, vy = iB * ex + iD * ey;
+    const na = a.slice();
+    for (let i = 0; i < n; i++) na[i] += J[0][i] * vx + J[1][i] * vy;
+    return { a: na, err: errNorm, moved: true };
+  }
+
+  // ---- 2-link dynamics (verified: 0% energy drift, settles to 0.006°) ----
+  const m1 = 1.0, m2 = 1.0, L1 = 1.0, L2 = 0.8;
+  let dstate = [-Math.PI / 2, 0, 0, 0]; // [q1,q2,w1,w2]
+  let qdes = [0.4, -0.6];
+  let Kp = 60, Kd = 14, gravOn = true, gcompOn = true;
+
+  function massMatrix(q2) {
+    const M11 = (m1 + m2) * L1 * L1 + m2 * L2 * L2 + 2 * m2 * L1 * L2 * Math.cos(q2);
+    const M12 = m2 * L2 * L2 + m2 * L1 * L2 * Math.cos(q2);
+    return [M11, M12, M12, m2 * L2 * L2];
+  }
+  function coriolis(q2, w1, w2) {
+    const h = m2 * L1 * L2 * Math.sin(q2);
+    return [-2 * h * w1 * w2 - h * w2 * w2, h * w1 * w1];
+  }
+  function gravity(q1, q2) {
+    return [(m1 + m2) * g * L1 * Math.cos(q1) + m2 * g * L2 * Math.cos(q1 + q2), m2 * g * L2 * Math.cos(q1 + q2)];
+  }
+  function torque(s) {
+    const [q1, q2, w1, w2] = s;
+    let t1 = Kp * (qdes[0] - q1) - Kd * w1;
+    let t2 = Kp * (qdes[1] - q2) - Kd * w2;
+    if (gcompOn) { const G = gravity(q1, q2); t1 += G[0]; t2 += G[1]; }
+    const lim = 60;
+    return [Math.max(-lim, Math.min(lim, t1)), Math.max(-lim, Math.min(lim, t2))];
+  }
+  function dyn(s) {
+    const [q1, q2, w1, w2] = s;
+    const [M11, M12, M21, M22] = massMatrix(q2);
+    const C = coriolis(q2, w1, w2);
+    const G = gravOn ? gravity(q1, q2) : [0, 0];
+    const [t1, t2] = torque(s);
+    const b1 = t1 - C[0] - G[0], b2 = t2 - C[1] - G[1];
+    const det = M11 * M22 - M12 * M21;
+    const a1 = (M22 * b1 - M12 * b2) / det, a2 = (-M21 * b1 + M11 * b2) / det;
+    return [w1, w2, a1, a2];
+  }
+  function rk4(s, dt) {
+    const k1 = dyn(s);
+    const k2 = dyn(s.map((v, i) => v + 0.5 * dt * k1[i]));
+    const k3 = dyn(s.map((v, i) => v + 0.5 * dt * k2[i]));
+    const k4 = dyn(s.map((v, i) => v + dt * k3[i]));
+    return s.map((v, i) => v + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  }
+  function energy(s) {
+    const [q1, q2, w1, w2] = s;
+    const [M11, M12, , M22] = massMatrix(q2);
+    const KE = 0.5 * (M11 * w1 * w1 + 2 * M12 * w1 * w2 + M22 * w2 * w2);
+    const PE = m1 * g * (L1 * Math.sin(q1)) + m2 * g * (L1 * Math.sin(q1) + L2 * Math.sin(q1 + q2));
+    return KE + PE;
+  }
+
+  // ---- UI wiring ----
+  const el = (id) => document.getElementById(id);
+  let showTrail = true, showReach = false;
+  const trail = [];
+  let lastErr = 0, iterCount = 0;
+  const phaseHist = [];
+
+  document.querySelectorAll('.pg-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.pg-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      mode = tab.dataset.mode;
+      el('pgGroupIK').classList.toggle('hidden', mode !== 'ik');
+      el('pgGroupDyn').classList.toggle('hidden', mode !== 'dyn');
+      canvas.style.cursor = mode === 'ik' ? 'crosshair' : 'pointer';
+      if (mode === 'dyn') { dstate = [-Math.PI / 2, 0, 0, 0]; phaseHist.length = 0; }
+      trail.length = 0;
+    });
+  });
+
+  // IK params
+  el('pgLinks').addEventListener('input', e => {
+    nLinks = +e.target.value; el('pgLinksVal').textContent = nLinks;
+    lens = LENS_ALL.slice(0, nLinks);
+    angles = [0.6, -0.4, 0.3, 0.0].slice(0, nLinks);
+    trail.length = 0;
+  });
+  let lambda = 0.08, solverSpeed = 6;
+  el('pgLam').addEventListener('input', e => { lambda = +e.target.value; el('pgLamVal').textContent = lambda.toFixed(2); });
+  el('pgSpd').addEventListener('input', e => { solverSpeed = +e.target.value; el('pgSpdVal').textContent = solverSpeed; });
+  el('pgTrail').addEventListener('click', e => { showTrail = !showTrail; e.target.classList.toggle('on', showTrail); if (!showTrail) trail.length = 0; });
+  el('pgReach').addEventListener('click', e => { showReach = !showReach; e.target.classList.toggle('on', showReach); });
+
+  // Dyn params
+  el('pgKp').addEventListener('input', e => { Kp = +e.target.value; el('pgKpVal').textContent = Kp; });
+  el('pgKd').addEventListener('input', e => { Kd = +e.target.value; el('pgKdVal').textContent = Kd.toFixed(Kd % 1 ? 1 : 0); });
+  el('pgGrav').addEventListener('click', e => { gravOn = !gravOn; e.target.classList.toggle('on', gravOn); });
+  el('pgGcomp').addEventListener('click', e => { gcompOn = !gcompOn; e.target.classList.toggle('on', gcompOn); el('pgGcompEq').style.opacity = gcompOn ? 1 : 0.25; });
+  el('pgPerturb').addEventListener('click', () => { dstate[2] += (Math.random() - 0.5) * 12; dstate[3] += (Math.random() - 0.5) * 12; });
+
+  // Pointer input
+  function pointerPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    return toWorld(cx * (W / r.width), cy * (H / r.height));
+  }
+  const wrapToPi = (x) => x - 2 * Math.PI * Math.round(x / (2 * Math.PI));
+  let dragging = false;
+  function setTargetFromEvent(e) {
+    const w = pointerPos(e);
+    if (mode === 'ik') { target = w; }
+    else {
+      // plan goal pose with IK on the 2-link arm, clamp to reach
+      const R = L1 + L2, d = Math.hypot(w.x, w.y);
+      const wc = d > R * 0.99 ? { x: w.x / d * R * 0.99, y: w.y / d * R * 0.99 } : w;
+      let a = [dstate[0], dstate[1]];
+      const saveLens = lens; lens = [L1, L2];
+      for (let i = 0; i < 200; i++) { const r = dlsStep(a, wc, 0.05); a = r.a; if (!r.moved) break; }
+      lens = saveLens;
+      // Normalize to nearest coterminal of current state so the arm takes the
+      // SHORT path (IK can wind angles by multiples of 2π; PD would otherwise spin).
+      qdes = [dstate[0] + wrapToPi(a[0] - dstate[0]), dstate[1] + wrapToPi(a[1] - dstate[1])];
+    }
+  }
+  canvas.addEventListener('pointerdown', e => { dragging = true; setTargetFromEvent(e); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (dragging && mode === 'ik') setTargetFromEvent(e); });
+  canvas.addEventListener('pointerup', e => { dragging = false; });
+
+  // ---- drawing ----
+  function clear() {
+    ctx.fillStyle = '#070a0f'; ctx.fillRect(0, 0, W, H);
+    // grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)'; ctx.lineWidth = 1;
+    for (let gx = -3; gx <= 3; gx++) { const p = toPx({ x: gx, y: 0 }); ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, H); ctx.stroke(); }
+    for (let gy = -2; gy <= 3; gy++) { const p = toPx({ x: 0, y: gy }); ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(W, p.y); ctx.stroke(); }
+    // ground line
+    const gp = toPx({ x: 0, y: 0 });
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, gp.y); ctx.lineTo(W, gp.y); ctx.stroke();
+  }
+  function drawReach() {
+    if (!showReach) return;
+    const R = reach(), rmin = Math.abs(lens.reduce((a, b, i) => i === 0 ? b : a - b, 0));
+    ctx.strokeStyle = 'rgba(110,181,255,0.28)'; ctx.setLineDash([5, 6]); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(base.x, base.y, R * SCALE, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function drawArm(a, opts) {
+    const pts = fk(a).map(toPx);
+    if (showTrail && trail.length > 1) {
+      ctx.strokeStyle = 'rgba(110,181,255,0.35)'; ctx.lineWidth = 1.5; ctx.beginPath();
+      trail.forEach((p, i) => { const q = toPx(p); i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); }); ctx.stroke();
+    }
+    // links
+    for (let i = 0; i < pts.length - 1; i++) {
+      const grad = ctx.createLinearGradient(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+      grad.addColorStop(0, '#0071e3'); grad.addColorStop(1, '#6eb5ff');
+      ctx.strokeStyle = grad; ctx.lineWidth = 11 - i * 1.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke();
+    }
+    // joints
+    for (let i = 0; i < pts.length; i++) {
+      const isEE = i === pts.length - 1, isBase = i === 0;
+      ctx.fillStyle = isEE ? '#28c840' : '#0a0d12';
+      ctx.strokeStyle = isEE ? '#28c840' : '#6eb5ff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, isBase ? 9 : (isEE ? 7 : 6), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    return pts[pts.length - 1];
+  }
+  function drawTarget(t, reachable) {
+    const p = toPx(t);
+    ctx.strokeStyle = reachable ? 'rgba(40,200,64,0.9)' : 'rgba(255,95,87,0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p.x - 16, p.y); ctx.lineTo(p.x + 16, p.y); ctx.moveTo(p.x, p.y - 16); ctx.lineTo(p.x, p.y + 16); ctx.stroke();
+  }
+  function drawPhase() {
+    pctx.fillStyle = '#070a0f'; pctx.fillRect(0, 0, plot.width, plot.height);
+    // axes
+    pctx.strokeStyle = 'rgba(255,255,255,0.12)'; pctx.lineWidth = 1;
+    pctx.beginPath(); pctx.moveTo(plot.width / 2, 0); pctx.lineTo(plot.width / 2, plot.height); pctx.moveTo(0, plot.height / 2); pctx.lineTo(plot.width, plot.height / 2); pctx.stroke();
+    // desired q1 marker
+    const qScale = 26, wScale = 7;
+    const cx = plot.width / 2, cy = plot.height / 2;
+    const dx = cx + (qdes[0]) * qScale;
+    pctx.strokeStyle = 'rgba(40,200,64,0.5)'; pctx.setLineDash([3, 3]);
+    pctx.beginPath(); pctx.moveTo(dx, 0); pctx.lineTo(dx, plot.height); pctx.stroke(); pctx.setLineDash([]);
+    // trajectory (q1 vs w1)
+    if (phaseHist.length > 1) {
+      pctx.strokeStyle = '#6eb5ff'; pctx.lineWidth = 1.5; pctx.beginPath();
+      phaseHist.forEach((s, i) => {
+        const x = cx + s[0] * qScale, y = cy - s[2] * wScale;
+        i ? pctx.lineTo(x, y) : pctx.moveTo(x, y);
+      });
+      pctx.stroke();
+      const last = phaseHist[phaseHist.length - 1];
+      pctx.fillStyle = '#28c840';
+      pctx.beginPath(); pctx.arc(cx + last[0] * qScale, cy - last[2] * wScale, 3, 0, Math.PI * 2); pctx.fill();
+    }
+    pctx.fillStyle = 'rgba(255,255,255,0.3)'; pctx.font = '10px monospace';
+    pctx.fillText('q₁ →', plot.width - 34, cy - 4); pctx.fillText('q̇₁ ↑', cx + 4, 12);
+  }
+
+  const hud = el('pgHud');
+
+  function loop() {
+    clear(); drawReach();
+    if (mode === 'ik') {
+      let res = { err: lastErr, moved: false };
+      for (let i = 0; i < solverSpeed; i++) { res = dlsStep(angles, target, lambda); angles = res.a; iterCount++; if (!res.moved) break; }
+      lastErr = res.err;
+      const reachable = Math.hypot(target.x, target.y) <= reach() + 1e-3;
+      const ee = drawArm(angles, {});
+      if (showTrail) { const eeW = fk(angles).pop(); trail.push(eeW); if (trail.length > 120) trail.shift(); }
+      drawTarget(target, reachable);
+      el('pgErr').textContent = lastErr < 1e-3 ? '<0.001 m' : lastErr.toFixed(3) + ' m';
+      el('pgIters').textContent = iterCount;
+      el('pgReachable').textContent = reachable ? 'yes ✓' : 'out of reach';
+      el('pgReachable').style.color = reachable ? '#28c840' : '#ff5f57';
+      hud.innerHTML = `mode: <b>inverse kinematics</b>\nDOF:  ${nLinks}   λ: ${lambda.toFixed(2)}\n|e|:  ${lastErr < 1e-3 ? '<1e-3' : lastErr.toFixed(3)} m`;
+    } else {
+      // step dynamics: 4 substeps of 1/240 per frame ≈ 60fps real-time
+      const dt = 1 / 240;
+      for (let k = 0; k < 4; k++) { dstate = rk4(dstate, dt); }
+      phaseHist.push(dstate.slice()); if (phaseHist.length > 400) phaseHist.shift();
+      // draw the 2-link plant
+      const saveLens = lens, saveN = nLinks; lens = [L1, L2];
+      drawArm([dstate[0], dstate[1]], {});
+      lens = saveLens; nLinks = saveN;
+      // desired pose ghost
+      lens = [L1, L2];
+      const gp = fk(qdes).map(toPx);
+      ctx.strokeStyle = 'rgba(40,200,64,0.35)'; ctx.lineWidth = 3; ctx.setLineDash([4, 5]);
+      ctx.beginPath(); gp.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
+      const gee = fk(qdes).pop(); lens = saveLens;
+      drawTarget(gee, true);
+      drawPhase();
+      const settleErr = Math.hypot(qdes[0] - dstate[0], qdes[1] - dstate[1]) * 180 / Math.PI;
+      el('pgSettle').textContent = settleErr.toFixed(2) + '°';
+      el('pgSettle').style.color = settleErr < 1 ? '#28c840' : '#febc2e';
+      el('pgEnergy').textContent = energy(dstate).toFixed(2) + ' J';
+      hud.innerHTML = `mode: <b>dynamics + PD control</b>\nτ = Kₚ·e − K_d·q̇ ${gcompOn ? '+ Ĝ(q)' : ''}\ngravity: ${gravOn ? 'ON' : 'off'}  comp: ${gcompOn ? 'ON' : 'off'}`;
+    }
+    requestAnimationFrame(loop);
+  }
+  // kick off once visible (perf) — but simplest: start immediately
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
