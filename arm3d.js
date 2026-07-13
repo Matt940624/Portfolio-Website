@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { ColladaLoader } from 'three/addons/loaders/ColladaLoader.js';
-import { UR5E_JOINTS } from './ik.js';
+import { UR5E_JOINTS, solveDLS, forwardKinematics } from './ik.js';
 
 let state = null; // singleton
 
@@ -128,4 +128,92 @@ function buildRobot(st) {
       }
     }, undefined, onErr);
   }
+}
+
+function setupInteraction(st) {
+  const T = st.THREE;
+  const opts = { lambda: 0.08, iters: 6 };
+
+  // Target sphere (in root/URDF Z-up space).
+  const target = new T.Mesh(
+    new T.SphereGeometry(0.03, 24, 16),
+    new T.MeshStandardMaterial({ color: 0x28c840, emissive: 0x0c3d16 })
+  );
+  const start = forwardKinematics(st.q).position;
+  target.position.set(start[0], start[1], start[2]);
+  st.root.add(target);
+
+  // Drag: raycast onto a plane through the target, facing the camera.
+  const ray = new T.Raycaster();
+  const ndc = new T.Vector2();
+  const dragPlane = new T.Plane();
+  const hit = new T.Vector3();
+  let dragging = false;
+  const dom = st.renderer.domElement;
+
+  function setNdc(e) {
+    const r = dom.getBoundingClientRect();
+    ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+  }
+  dom.addEventListener('pointerdown', (e) => {
+    setNdc(e);
+    ray.setFromCamera(ndc, st.camera);
+    if (ray.intersectObject(target).length) {
+      dragging = true;
+      st.controls.enabled = false;
+      const n = st.camera.getWorldDirection(new T.Vector3());
+      dragPlane.setFromNormalAndCoplanarPoint(n, target.getWorldPosition(new T.Vector3()));
+    }
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    setNdc(e);
+    ray.setFromCamera(ndc, st.camera);
+    if (ray.ray.intersectPlane(dragPlane, hit)) {
+      // hit is in world space; target is a child of st.root, so convert to root-local.
+      target.position.copy(st.root.worldToLocal(hit.clone()));
+    }
+  });
+  window.addEventListener('pointerup', () => { dragging = false; st.controls.enabled = true; });
+
+  // EE trail
+  let showTrail = true;
+  const trailPts = [];
+  const trailGeom = new T.BufferGeometry();
+  const trail = new T.Line(trailGeom, new T.LineBasicMaterial({ color: 0x6eb5ff }));
+  st.root.add(trail);
+
+  // Controls
+  const el = (id) => document.getElementById(id);
+  el('a3Lam').addEventListener('input', (e) => {
+    opts.lambda = +e.target.value; el('a3LamVal').textContent = opts.lambda.toFixed(2);
+  });
+  el('a3Iters').addEventListener('input', (e) => {
+    opts.iters = +e.target.value; el('a3ItersVal').textContent = opts.iters;
+  });
+  el('a3Trail').addEventListener('click', (e) => {
+    showTrail = !showTrail; e.target.classList.toggle('on', showTrail);
+    if (!showTrail) { trailPts.length = 0; trailGeom.setFromPoints([]); }
+  });
+
+  const reach = 0.855; // ~ UR5e max reach (m)
+  st.onFrame = () => {
+    const tp = [target.position.x, target.position.y, target.position.z];
+    const res = solveDLS(st.q, tp, opts);
+    st.q = res.q;
+    st.setJoints(st.q);
+
+    const ee = forwardKinematics(st.q).position;
+    el('a3Err').textContent = res.error.toFixed(4);
+    el('a3IterCount').textContent = res.iterations;
+    const dist = Math.hypot(tp[0], tp[1], tp[2] - 0); // from base origin
+    el('a3Reach').textContent = dist <= reach ? 'yes' : 'out of reach';
+
+    if (showTrail) {
+      trailPts.push(new T.Vector3(ee[0], ee[1], ee[2]));
+      if (trailPts.length > 240) trailPts.shift();
+      trailGeom.setFromPoints(trailPts);
+    }
+  };
 }
