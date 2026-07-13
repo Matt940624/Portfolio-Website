@@ -1681,6 +1681,7 @@ window.addEventListener('scroll', () => {
   let lastErr = 0, iterCount = 0;
   const phaseHist = [];
 
+  let arm3dLoaded = false;
   document.querySelectorAll('.pg-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.pg-tab').forEach(t => t.classList.remove('active'));
@@ -1688,9 +1689,28 @@ window.addEventListener('scroll', () => {
       mode = tab.dataset.mode;
       el('pgGroupIK').classList.toggle('hidden', mode !== 'ik');
       el('pgGroupDyn').classList.toggle('hidden', mode !== 'dyn');
+      el('pgGroupArm3D').classList.toggle('hidden', mode !== 'arm3d');
+
+      const is3d = mode === 'arm3d';
+      // 2D canvas vs 3D stage visibility
+      canvas.style.display = is3d ? 'none' : 'block';
+      el('arm3d-stage').classList.toggle('hidden', !is3d);
       canvas.style.cursor = mode === 'ik' ? 'crosshair' : 'pointer';
+
       if (mode === 'dyn') { dstate = [-Math.PI / 2, 0, 0, 0]; phaseHist.length = 0; }
       trail.length = 0;
+
+      if (is3d && !arm3dLoaded) {
+        arm3dLoaded = true;
+        import('./arm3d.js')
+          .then(m => m.initArm3D(el('arm3d-stage')))
+          .catch(err => {
+            console.error('arm3d load failed', err);
+            const fb = el('a3Fallback'); if (fb) fb.classList.remove('hidden');
+          });
+      }
+      // pause/resume the render loop when leaving/entering the 3D tab
+      if (window.__arm3d && window.__arm3d.setActive) window.__arm3d.setActive(is3d);
     });
   });
 
