@@ -67,13 +67,15 @@ Zero-build, GitHub-Pages-friendly. Deployment is unchanged.
 - **`arm3d.js`** — ES module containing all 3D + IK code. Exports a single
   `initArm3D(container)` and does nothing until called. Keeps the ~1,800-line
   `index.html` from absorbing a 3D engine.
-- **`assets/ur5e/ur5e.glb`** — the pre-converted, Draco-compressed UR5e visual
-  model (~2–3 MB). Committed to the repo so it loads **same-origin** (no CORS, no
-  runtime dependency on an external robot-description host).
+- **`assets/ur5e/visual/*.dae`** — the 7 UR5e visual meshes (Collada), downloaded
+  from the official ROS2 description and committed to the repo so they load
+  **same-origin** and are loaded at runtime by Three.js `ColladaLoader` (no offline
+  conversion / no Blender). ~9.3 MB raw, ~3.1 MB over the wire via GitHub Pages gzip.
+  The meshes are self-contained (inline material colors, no external textures).
 - **`assets/ur5e/LICENSE`** — BSD-3-Clause text + attribution for the UR5e model
   (see §5).
 - **`assets/ur5e/fallback.png`** *(optional)* — static image shown if WebGL is
-  unavailable or the GLB fails to load.
+  unavailable or a mesh fails to load.
 
 ### `index.html` changes (small, surgical)
 
@@ -97,7 +99,7 @@ Zero-build, GitHub-Pages-friendly. Deployment is unchanged.
 | Unit | Responsibility | Depends on |
 |------|----------------|-----------|
 | **Scene** | Renderer, camera, `OrbitControls`, lights, grid floor, resize handling | three, OrbitControls addon |
-| **Robot** | Load `ur5e.glb`; build the explicit kinematic chain (joint origins, axes, limits transcribed from the UR5e URDF); parent each link mesh under its joint frame. Exposes ordered 6-joint array, `setJoints(q)`, `forwardKinematics(q) → EE position` | three, GLTFLoader addon, Scene |
+| **Robot** | Load the 7 `.dae` meshes with `ColladaLoader`; build the explicit kinematic chain (joint origins, axes, limits transcribed from the UR5e URDF); parent each link mesh under its joint frame. Exposes `setJoints(q)`; FK lives in `ik.js` | three, ColladaLoader addon, Scene |
 | **IK solver** | Pure, framework-free: `solveDLS(q, targetPos, fk, {lambda, iters, limits}) → q`. `fk` (a `q → EE position` function) and joint `limits` are **injected**, not imported. Numerical Jacobian via finite differences of the injected `fk`; joint-limit clamping | none (pure math; FK injected by caller) |
 | **Interaction** | Draggable target gizmo (raycast against a drag plane), animation loop, wiring to side-panel controls and live readouts, EE trail | three, Scene, Robot, IK solver |
 
@@ -110,30 +112,41 @@ structurally identical to the 2D solver, with the 2D FK swapped for the 3D FK.
 
 ## 4. Kinematics & asset pipeline
 
-### One-time offline prep (done once, committed)
+### Assets — download and commit, load at runtime (no conversion)
 
-Convert the 7 UR5e **visual** `.dae` meshes (~9.3 MB raw) into a single
-**Draco-compressed `ur5e.glb`** (~2–3 MB) in `assets/ur5e/`. Source meshes and
-URDF come from `UniversalRobots/Universal_Robots_ROS2_Description`
-(`meshes/ur5e/visual/*.dae`). Collision `.stl` meshes are **not** used.
+The 7 UR5e **visual** `.dae` meshes (~9.3 MB raw) are downloaded from
+`UniversalRobots/Universal_Robots_ROS2_Description` (`meshes/ur5e/visual/*.dae`)
+and committed under `assets/ur5e/visual/`. They are loaded at runtime by Three.js
+`ColladaLoader`. No Blender, no offline conversion, no GLB/Draco step. GitHub
+Pages auto-gzips the `.dae` (XML) to ~3.1 MB over the wire, and the lazy-load
+(only on first 3D-tab click) keeps page load untouched. Collision `.stl` meshes
+are **not** used. The meshes are self-contained (inline colors, no textures).
+
+Two loader specifics that must be handled (verified against Three.js r0.185):
+- `ColladaLoader` auto-applies a **−90° X rotation** to Z-up `.dae` assets. We
+  pose links ourselves in URDF Z-up space, so this is **cancelled** on each loaded
+  scene before applying the per-link visual offset.
+- URDF `rpy` (`R = Rz·Ry·Rx`) maps to Three.js Euler order **`'ZYX'`** (with
+  `x=roll, y=pitch, z=yaw`) — verified numerically. Using `'XYZ'` silently
+  mangles the pose.
 
 ### Runtime kinematics — explicit chain, not a black-box loader
 
 `arm3d.js` **builds the UR5e kinematic chain explicitly in code** from the
 official joint origins, axes, and limits (transcribed from the URDF), then
-parents each GLB link mesh under its corresponding joint frame. Rationale:
+parents each loaded link mesh under its corresponding joint frame. Rationale:
 
 - FK/IK operate on **our own explicit joint chain** — that is the robotics
-  content, and it is unit-testable.
-- The GLB is only the visual skin; **kinematics and rendering are decoupled**, so
-  the solver mirrors the 2D solver's shape exactly.
-- **No runtime URDF parsing, no `package://` path rewriting, no ColladaLoader** —
-  fewer moving parts, lighter, more reliable. Runtime CDN needs reduce to
-  `three` + `GLTFLoader` + `OrbitControls`.
+  content, and it is unit-testable (in `ik.js`, no `three` dependency).
+- The meshes are only the visual skin; **kinematics and rendering are decoupled**,
+  so the solver mirrors the 2D solver's shape exactly.
+- Runtime CDN needs are just `three` + `ColladaLoader` + `OrbitControls`.
 
-Rejected: shipping raw URDF + `urdf-loader` at runtime. It pulls 9.3 MB and adds
-two CDN loaders plus `package://` rewriting for no real gain; the explicit chain
-is both lighter and a stronger demonstration of understanding.
+Rejected: shipping raw URDF + `urdf-loader` at runtime (extra loader + `package://`
+rewriting), and the offline Blender→GLB/Draco pipeline (adds a non-automatable
+build step and a binary asset for a ~2 MB transfer saving that gzip largely
+recovers anyway). The explicit chain + committed `.dae` is simpler and fully
+reproducible from a `curl`.
 
 ### IK method
 
@@ -196,7 +209,7 @@ existing `#pgTrail` `.pg-chip-btn`) drives a 3D end-effector trail. The existing
 
 ## 8. Error handling
 
-- If **WebGL is unavailable** or the **GLB fails to load**, the stage shows a
+- If **WebGL is unavailable** or a **mesh fails to load**, the stage shows a
   graceful fallback message (and the optional static image) — never a broken
   canvas or an uncaught error.
 - The dynamic `import()` is wrapped so any failure is **contained to the tab** and
@@ -218,12 +231,18 @@ existing `#pgTrail` `.pg-chip-btn`) drives a 3D end-effector trail. The existing
 
 ---
 
-## 10. Open items for the implementation plan
+## 10. Open items — resolved in the implementation plan
 
-- Exact pinned Three.js version + CDN and matching `GLTFLoader`/`OrbitControls`
-  addon paths in the import map.
-- The concrete offline `.dae → ur5e.glb` conversion recipe (Blender or a
-  URDF→glTF tool) and target Draco settings.
-- The transcribed UR5e joint table (origins, axes, limits) used to build the
-  chain.
-- Minimal headless test harness for the pure IK/FK module in a zero-build repo.
+All items below were resolved during planning and are now concrete in
+`docs/superpowers/plans/2026-07-13-ur5e-3d-arm.md`:
+
+- **Three.js pinned to `0.185.1`** on jsDelivr; import map maps `three` +
+  `three/addons/`; runtime loaders are `ColladaLoader` + `OrbitControls`.
+- **No conversion step** — the 7 `.dae` meshes are downloaded/committed and loaded
+  at runtime (supersedes the earlier GLB/Draco idea). ColladaLoader Z-up rotation
+  is cancelled; per-link visual offsets applied.
+- **UR5e joint table** (URDF origins, axis (0,0,1), limits) transcribed verbatim
+  into the plan's Global Constraints, with URDF `rpy` → Euler `'ZYX'` verified and
+  FK ground-truth values computed for the unit tests.
+- **Headless test harness:** Node built-in `node --test` + `node:assert` over the
+  pure `ik.js` module (dev-only `package.json`, never served to the browser).
