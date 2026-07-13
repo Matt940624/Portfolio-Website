@@ -177,10 +177,16 @@ function setupInteraction(st) {
   });
   window.addEventListener('pointerup', () => { dragging = false; st.controls.enabled = true; });
 
-  // EE trail
+  // EE trail — fixed-capacity, updated in place (no per-frame buffer reallocation)
   let showTrail = true;
-  const trailPts = [];
+  const TRAIL_MAX = 240;
+  const trailArr = new Float32Array(TRAIL_MAX * 3);
+  let trailCount = 0;                       // number of valid points in trailArr
   const trailGeom = new T.BufferGeometry();
+  const trailAttr = new T.BufferAttribute(trailArr, 3);
+  trailAttr.setUsage(T.DynamicDrawUsage);
+  trailGeom.setAttribute('position', trailAttr);
+  trailGeom.setDrawRange(0, 0);
   const trail = new T.Line(trailGeom, new T.LineBasicMaterial({ color: 0x6eb5ff }));
   st.root.add(trail);
 
@@ -194,7 +200,7 @@ function setupInteraction(st) {
   });
   el('a3Trail').addEventListener('click', (e) => {
     showTrail = !showTrail; e.target.classList.toggle('on', showTrail);
-    if (!showTrail) { trailPts.length = 0; trailGeom.setFromPoints([]); }
+    if (!showTrail) { trailCount = 0; trailGeom.setDrawRange(0, 0); }
   });
 
   const reach = 0.855; // ~ UR5e max reach (m)
@@ -211,9 +217,16 @@ function setupInteraction(st) {
     el('a3Reach').textContent = dist <= reach ? 'yes' : 'out of reach';
 
     if (showTrail) {
-      trailPts.push(new T.Vector3(ee[0], ee[1], ee[2]));
-      if (trailPts.length > 240) trailPts.shift();
-      trailGeom.setFromPoints(trailPts);
+      if (trailCount < TRAIL_MAX) {
+        trailArr.set([ee[0], ee[1], ee[2]], trailCount * 3);
+        trailCount++;
+      } else {
+        // full: shift left by one point (copy tail over head), append newest at end
+        trailArr.copyWithin(0, 3);
+        trailArr.set([ee[0], ee[1], ee[2]], (TRAIL_MAX - 1) * 3);
+      }
+      trailAttr.needsUpdate = true;
+      trailGeom.setDrawRange(0, trailCount);
     }
   };
 }
