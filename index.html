@@ -421,7 +421,7 @@ body.term-open .terminal-launcher { opacity: 0; transform: scale(0.6); pointer-e
 .pg-tab:hover { border-color: rgba(110,181,255,0.5); color: #fff; }
 .pg-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 .pg-stage { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: start; }
-.pg-canvas-wrap { position: relative; background: radial-gradient(circle at 50% 30%, rgba(0,113,227,0.10), transparent 60%), #070a0f; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; overflow: hidden; }
+.pg-canvas-wrap { position: relative; background: radial-gradient(circle at 50% 30%, rgba(0,113,227,0.10), transparent 60%), #070a0f; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; overflow: hidden; aspect-ratio: 720 / 560; }
 canvas.pg-canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
 .pg-hud { position: absolute; top: 12px; left: 14px; font-family: var(--mono, monospace); font-size: 11px; color: rgba(255,255,255,0.42); line-height: 1.6; pointer-events: none; white-space: pre; }
 .pg-hud b { color: #6eb5ff; font-weight: 600; }
