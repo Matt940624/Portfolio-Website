@@ -1695,6 +1695,7 @@ window.addEventListener('scroll', () => {
       // 2D canvas vs 3D stage visibility
       canvas.style.display = is3d ? 'none' : 'block';
       el('arm3d-stage').classList.toggle('hidden', !is3d);
+      el('pgHud').classList.toggle('hidden', is3d); // hide the 2D HUD text over the 3D scene
       canvas.style.cursor = mode === 'ik' ? 'crosshair' : 'pointer';
 
       if (mode === 'dyn') { dstate = [-Math.PI / 2, 0, 0, 0]; phaseHist.length = 0; }
