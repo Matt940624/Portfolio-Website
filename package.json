@@ -1,0 +1,8 @@
+{
+  "name": "ur5e-3d-arm-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
