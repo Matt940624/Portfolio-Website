@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Differentiable Physics Simulator — Min-Hong Shih</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --white: #ffffff; --off-white: #f5f5f7; --gray-1: #d2d2d7; --gray-2: #86868b;
+  --gray-3: #6e6e73; --black: #1d1d1f; --blue: #0071e3; --blue-hover: #0077ed;
+  --blue-light: #e8f0fc; --content-max: 820px;
+  --font: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--white); color: var(--black); -webkit-font-smoothing: antialiased; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 48px;
+  background: rgba(255,255,255,0.82); backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center;
+}
+.nav-inner { width: 100%; max-width: var(--content-max); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { font-size: 17px; font-weight: 600; color: var(--black); text-decoration: none; letter-spacing: -0.3px; }
+.nav-back { font-size: 13px; color: var(--blue); text-decoration: none; font-weight: 500; }
+.nav-back:hover { color: var(--blue-hover); }
+
+.article-hero { padding: 120px 22px 40px; background: var(--off-white); border-bottom: 1px solid rgba(0,0,0,0.06); }
+.article-hero-inner { max-width: var(--content-max); margin: 0 auto; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; }
+.article-title { font-size: clamp(34px, 6vw, 56px); font-weight: 700; letter-spacing: -1.8px; line-height: 1.05; }
+.article-sub { font-size: 19px; color: var(--gray-3); font-weight: 300; line-height: 1.55; margin-top: 20px; max-width: 640px; }
+.article-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.meta-chip { background: var(--white); border: 1px solid var(--gray-1); border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 500; color: var(--gray-3); }
+
+article { max-width: var(--content-max); margin: 0 auto; padding: 60px 22px 120px; }
+article h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; letter-spacing: -0.8px; margin: 56px 0 18px; }
+article h3 { font-size: 20px; font-weight: 700; margin: 32px 0 12px; }
+article p { font-size: 17px; line-height: 1.7; color: var(--gray-3); margin-bottom: 18px; }
+article ul { margin: 0 0 18px 22px; }
+article li { font-size: 17px; line-height: 1.7; color: var(--gray-3); margin-bottom: 8px; }
+article strong { color: var(--black); font-weight: 600; }
+article a { color: var(--blue); text-decoration: none; border-bottom: 1px solid rgba(0,113,227,0.3); }
+article a:hover { color: var(--blue-hover); }
+article code { background: var(--off-white); border: 1px solid var(--gray-1); border-radius: 5px; padding: 1px 6px; font-family: ui-monospace, 'SF Mono', Monaco, monospace; font-size: 15px; color: var(--black); }
+pre { background: #1d1d1f; color: #f5f5f7; border-radius: 12px; padding: 22px; overflow-x: auto; margin: 0 0 22px; font-family: ui-monospace, 'SF Mono', Monaco, monospace; font-size: 14px; line-height: 1.6; }
+pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+
+.diagram { background: var(--off-white); border: 1px solid var(--gray-1); border-radius: 14px; padding: 28px; margin: 8px 0 22px; text-align: center; }
+.diagram-flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 14px; }
+.flow-node { background: var(--white); border: 1.5px solid var(--blue); border-radius: 10px; padding: 10px 16px; font-weight: 600; color: var(--black); }
+.flow-arrow { color: var(--blue); font-size: 20px; font-weight: 700; }
+.diagram-caption { font-size: 13px; color: var(--gray-2); margin-top: 16px; }
+
+.callout { background: var(--blue-light); border-left: 3px solid var(--blue); border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 0 0 22px; }
+.callout p { margin: 0; color: var(--gray-3); font-size: 15px; }
+.callout strong { color: var(--blue); }
+
+.result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 8px 0 22px; }
+.result-card { background: var(--off-white); border-radius: 14px; padding: 22px; text-align: center; }
+.result-num { font-size: 34px; font-weight: 700; letter-spacing: -1px; color: var(--black); }
+.result-label { font-size: 13px; color: var(--gray-2); margin-top: 4px; }
+
+footer { background: var(--off-white); border-top: 1px solid rgba(0,0,0,0.08); padding: 40px 22px; text-align: center; }
+.footer-links { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.footer-links a { font-size: 14px; color: var(--blue); text-decoration: none; font-weight: 500; }
+.footer-links a:hover { text-decoration: underline; }
+
+@media (max-width: 700px) { .result-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">Min-Hong Shih</a>
+    <a href="index.html#projects" class="nav-back">← Back to projects</a>
+  </div>
+</nav>
+
+<header class="article-hero">
+  <div class="article-hero-inner">
+    <p class="eyebrow">Deep Dive · NEU Autonomy &amp; Intelligence Lab</p>
+    <h1 class="article-title">Differentiable Physics for Off-Road Vehicle Dynamics</h1>
+    <p class="article-sub">Learning 6DOF vehicle dynamics from terrain elevation maps, and closing the loop with an MPPI controller for autonomous jump trajectories on an F1Tenth platform.</p>
+    <div class="article-meta">
+      <span class="meta-chip">PyTorch</span>
+      <span class="meta-chip">Isaac Sim</span>
+      <span class="meta-chip">Neural ODEs</span>
+      <span class="meta-chip">MPPI</span>
+      <span class="meta-chip">ROS2 · C++</span>
+    </div>
+  </div>
+</header>
+
+<article>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       This is a TEMPLATE. Replace the placeholder prose below with
+       your own writing. The structure follows what robotics leads
+       look for: problem → approach → system → results → reflection.
+       Delete sections you don't need; keep it honest and specific.
+  ═══════════════════════════════════════════════════════════ -->
+
+  <h2>The problem</h2>
+  <p>
+    <!-- TODO: 2–3 sentences. What breaks when a vehicle drives over rough terrain
+         at speed, and why classical rigid-body simulators struggle to model the
+         contact dynamics (deformable terrain, slip, damping) accurately enough
+         for planning. State the concrete goal: e.g. "predict where the vehicle
+         lands after a jump, well enough to plan a controllable trajectory." -->
+    Classical simulators require hand-tuned contact parameters that rarely transfer
+    to real terrain. The goal of this project was to <strong>learn</strong> those
+    dynamics directly from simulated rollouts, so the model itself is differentiable
+    and can be dropped into a gradient-based or sampling-based planner.
+  </p>
+
+  <h2>System architecture</h2>
+  <div class="diagram">
+    <div class="diagram-flow">
+      <span class="flow-node">LiDAR</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">BEV elevation map</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">Terrain encoder CNN</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">Diff. physics model</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-node">MPPI planner</span>
+    </div>
+    <div class="diagram-caption">End-to-end pipeline: raw sensing to trajectory planning. Replace this with a real screenshot/diagram if you have one.</div>
+  </div>
+  <p>
+    <!-- TODO: walk through each block in a sentence or two. -->
+    The <strong>terrain encoder</strong> is a CNN that maps a 25×25 elevation grid to a
+    4-channel property map — stiffness, damping, friction, and height. Those properties
+    feed a <strong>differentiable contact-force model</strong> integrated with custom Euler
+    integrators to roll out 6DOF state over a horizon.
+  </p>
+
+  <h2>The model</h2>
+  <h3>Terrain encoder</h3>
+  <p><!-- TODO: architecture details — layers, input/output shapes, why a CNN over the grid. --></p>
+  <h3>Differentiable dynamics</h3>
+  <p><!-- TODO: state representation (position, orientation, velocities), the integrator
+       choice (why explicit Euler vs. RK4/semi-implicit), timestep, and the loss you
+       trained against (state-prediction error over a horizon? contact forces?). -->
+  </p>
+  <div class="callout">
+    <p><strong>Design note:</strong> <!-- TODO: one honest tradeoff you made and why —
+       e.g. Euler for speed/differentiability vs. RK4 for accuracy, and how you validated it was good enough. --></p>
+  </div>
+
+  <pre><code>// TODO: drop in a short, representative code snippet — the integrator step,
+// the loss, or the MPPI cost. Keep it under ~20 lines and readable.
+def rollout(state, terrain_props, controls, dt):
+    traj = [state]
+    for u in controls:
+        forces = contact_model(state, terrain_props)   # differentiable
+        state  = euler_step(state, forces, u, dt)
+        traj.append(state)
+    return torch.stack(traj)</code></pre>
+
+  <h2>Closing the loop: MPPI</h2>
+  <p>
+    <!-- TODO: how the learned model plugs into MPPI — sampling control sequences,
+         rolling them through the differentiable model, the cost function
+         (reach target / stay upright / land controllably), and the update rule.
+         Note that this runs on ROS2 + C++ on the F1Tenth. -->
+  </p>
+
+  <h2>Results</h2>
+  <div class="result-grid">
+    <div class="result-card"><div class="result-num">6DOF</div><div class="result-label">Dynamics modeled</div></div>
+    <div class="result-card"><div class="result-num">—</div><div class="result-label">Prediction error vs. ground truth</div></div>
+    <div class="result-card"><div class="result-num">—</div><div class="result-label">Planning rate (Hz)</div></div>
+  </div>
+  <p>
+    <!-- TODO: THE most important part for credibility. Quantify against a baseline.
+         "X cm mean landing-position error vs. Y cm for the analytic model, over N
+         rollouts." State your test set size and how you measured. Vague numbers
+         read as marketing; specific numbers read as engineering. -->
+  </p>
+
+  <h2>What I'd do differently</h2>
+  <p>
+    <!-- TODO: 2–3 honest reflections. This section disproportionately signals
+         seniority — it shows you evaluate your own work. Failure modes you hit,
+         what didn't transfer to hardware, what you'd redesign. -->
+  </p>
+
+  <h2>Links</h2>
+  <ul>
+    <li><!-- TODO: repo, paper, or demo video --><a href="index.html#demos">Watch the demo →</a></li>
+  </ul>
+
+</article>
+
+<footer>
+  <div class="footer-links">
+    <a href="index.html">← Home</a>
+    <a href="mailto:minhongshih@gmail.com">Email</a>
+    <a href="https://github.com/Matt940624" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://linkedin.com/in/minhong-shih-neu" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</footer>
+
+</body>
+</html>
